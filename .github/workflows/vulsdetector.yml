@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: i221581/Vulsdetector-V2
+          # Vulsdetector-V2 is private: a fine-grained, read-only token for that one repo.
+          token: ${{ secrets.VULSDETECTOR_TOKEN }}
           ref: master
           path: .vulsdetector-tool
           persist-credentials: false
