@@ -1,0 +1,5 @@
+showcase
+*.o
+.vulsdetector-reports/
+.vulsdetector-tmp/
+.vulsdetector-tool/

@@ -1,0 +1,70 @@
+name: VulsDetector
+
+on:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: i221581/Vulsdetector-V2
+          ref: master
+          path: .vulsdetector-tool
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.14.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: 3.12.10
+
+      - name: Install scanners
+        run: |
+          pip install 'semgrep==1.168.0'
+          sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Build VulsDetector
+        working-directory: .vulsdetector-tool/vulsdetector-extension/vulsdetector
+        run: |
+          npm ci --no-audit --no-fund
+          npm run compile
+
+      - name: Scan changed files
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          SEMGREP_SEND_METRICS: 'off'
+        run: |
+          echo '{"enableCodeQL":false,"enableRepoCodeQL":false}' > "$RUNNER_TEMP/vd.json"
+          export VULSDETECTOR_CONFIG="$RUNNER_TEMP/vd.json"
+          node .vulsdetector-tool/vulsdetector-extension/vulsdetector/dist/vulsdetector-ci.js \
+            --root "$GITHUB_WORKSPACE" \
+            --diff "$PR_BASE" \
+            --sarif "$RUNNER_TEMP/vd.sarif" \
+            --json "$RUNNER_TEMP/vd-report.json"
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/vd-report.json" ]; then
+            node .vulsdetector-tool/vulsdetector-extension/vulsdetector/scripts/ci_step_summary.cjs \
+              "$RUNNER_TEMP/vd-report.json" "$GITHUB_WORKSPACE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/vd.sarif
+          category: vulsdetector

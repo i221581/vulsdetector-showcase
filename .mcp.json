@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vulsdetector": {
+      "command": "node",
+      "args": [
+        "D:/FYP/vulsdetector-extension/vulsdetector/dist/mcpServer.js",
+        "--root",
+        "D:/vulsdetector-showcase"
+      ]
+    }
+  }
+}
