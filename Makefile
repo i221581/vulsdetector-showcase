@@ -1,6 +1,6 @@
 all: showcase
 
-showcase: src/main.c src/greet.c src/banner.c src/logger.c src/config.c src/motd.c
+showcase: src/main.c src/greet.c src/banner.c src/logger.c src/config.c src/motd.c src/path.c
 	cc -Wall -o showcase src/*.c
 
 shape.o: src/shape.cpp
