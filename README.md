@@ -9,6 +9,7 @@ A tiny C/C++ repository with planted security bugs and a safe look-alike for liv
 | `src/greet.c` | `strcpy` of caller input into a 16-byte buffer (CWE-120) | Flagged, `unresolved`: the input length has no bound, so no proof either way |
 | `src/logger.c` | User-controlled format string `printf(msg)` (CWE-134) | Flagged, `unresolved` |
 | `src/config.c` | `malloc` result used without a `NULL` check (CWE-476) | Flagged, `unresolved` |
+| `src/notes.c` | `memcpy` of an unbounded length into a 20-byte buffer behind an always-true guard; real bug from `file` 35c94dc6 (CWE-120) | Flagged (`cwe-119-memcpy-no-bounds` CWE-119, `cwe-125-memcpy-src-unbounded` CWE-125, and Cppcheck `incorrectLogicOperator` CWE-571 on the guard), all `unresolved`: the length has no bound, so no proof either way |
 | `src/shape.cpp` | `strcpy` in a C++ constructor | Flagged, `unresolved` (proofs are scoped to C) |
 | `src/main.c` | Entry point | No finding |
 
